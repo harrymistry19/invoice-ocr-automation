@@ -1,8 +1,24 @@
-# Invoice OCR Automation
+# 🧾 Multi-Company Invoice OCR Automation
 
-Multi-company invoice OCR processor built using Python, OpenCV and Tesseract.
+A Python based system that automatically detects the company from an invoice and extracts structured data using OCR.
 
-## Supported Companies
+This system supports multiple invoice formats and converts invoices into structured JSON data ready for ERP or accounting software integration.
+
+---
+
+# 🚀 Features
+
+✔ Automatic company detection  
+✔ OCR extraction from **PDF and Images**  
+✔ Company-specific processors  
+✔ Structured **JSON output generation**  
+✔ Ready for **ERP integration**
+
+---
+
+# 🏢 Supported Companies
+
+Currently supported invoice processors:
 
 - Technocore
 - Miracle Cooling Systems
@@ -14,34 +30,99 @@ Multi-company invoice OCR processor built using Python, OpenCV and Tesseract.
 - Suryajyoti Cottex
 - Vivekline Industries
 
-## Features
+Each company has its own custom processor for accurate data extraction.
 
-- Automatic company detection
-- OCR extraction from PDF or image
-- Company-specific invoice processors
-- Structured JSON output
-- Ready for ERP integration
+---
 
-## Folder Structure
+# 🧠 How the System Works
+Upload Invoice
+↓
+Main Processor
+↓
+Company Detection
+↓
+Company Processor
+↓
+OCR Extraction
+↓
+Structured JSON Output
 
+
+---
+
+# 📁 Project Structure
 processor/
-  main_processor.py
-  technocore_processor.py
-  miracle_processor.py
-  ...
+main_processor.py
+technocore_processor.py
+miracle_processor.py
+...
 
 invoices/
 output/
 
-## Tech Stack
+requirements.txt
+README.md
 
-Python  
-OpenCV  
-Tesseract OCR  
-pdf2image
 
-## Future Work
+---
 
-- ERP software integration
-- Automatic form field mapping
-- AI based company detection
+# 🛠 Technologies Used
+
+- Python
+- OpenCV
+- Tesseract OCR
+- pdf2image
+- NumPy
+
+---
+
+# ⚙ Installation
+
+Clone the repository:
+git clone https://github.com/YOUR_USERNAME/invoice-ocr-automation.git
+
+
+Install dependencies:
+pip install -r requirements.txt
+
+
+Install **Tesseract OCR**
+
+https://github.com/tesseract-ocr/tesseract
+
+---
+
+# ▶ Run the Project
+python processor/main_processor.py
+
+
+Then enter invoice path.
+
+Example:invoices/sample_invoice.pdf
+
+---
+
+# 📦 Output
+
+The system generates structured JSON output:
+output/company_name/invoice_number.json
+
+Example:
+
+```json
+{
+ "COMPANY DETAILS": {...},
+ "INVOICE DETAILS": {...},
+ "MATERIAL DETAILS": [...],
+ "AMOUNT DETAILS": {...}
+}
+
+🔮 Future Improvements
+
+ERP software integration
+
+Automatic form filling from JSON
+
+Faster company detection
+
+AI based invoice understanding

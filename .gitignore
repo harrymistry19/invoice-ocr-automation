@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# OCR output
+output/
+json/
+
+# temporary
+*.log
+
+# VSCode
+.vscode/
+
+# OS
+.DS_Store

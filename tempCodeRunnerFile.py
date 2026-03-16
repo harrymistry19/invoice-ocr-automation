@@ -1,0 +1,1 @@
+f.write(remaining_text.strip())

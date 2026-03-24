@@ -516,6 +516,8 @@ def format_banking_details(ocr_text):
         cleaned_text = re.sub(pattern, "", cleaned_text, flags=re.IGNORECASE)
 
     return formatted_section, cleaned_text
+
+
 # ---------------------------------------------------------
 # MAIN EXTRACTION FUNCTION
 # ---------------------------------------------------------
@@ -683,7 +685,9 @@ def run_anubha_processor():
     convert_text_to_json(txt_path)
 
 
-# ---------------------------------------------------------
+# ============================================================
+# MAIN
+# ============================================================
 
-if __name__=="__main__":
+if __name__ == "__main__":
     run_anubha_processor()

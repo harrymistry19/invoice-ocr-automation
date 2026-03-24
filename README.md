@@ -1,128 +1,132 @@
-# 🧾 Multi-Company Invoice OCR Automation
+TEXT OCR INVOICE PROCESSING SYSTEM – HANDOVER DOCUMENT
 
-A Python based system that automatically detects the company from an invoice and extracts structured data using OCR.
+1. PROJECT PURPOSE
+This system extracts data from invoice images/PDFs using OCR and converts them into:
+- Text (readable format)
+- JSON (structured format)
 
-This system supports multiple invoice formats and converts invoices into structured JSON data ready for ERP or accounting software integration.
+--------------------------------------------------
 
----
+2. PROJECT STRUCTURE
 
-# 🚀 Features
+project-root/
+│
+├── invoices/    → Input files (company-wise folders)
+├── processor/   → OCR + extraction logic (per company)
+├── output/      → Generated results
 
-✔ Automatic company detection  
-✔ OCR extraction from **PDF and Images**  
-✔ Company-specific processors  
-✔ Structured **JSON output generation**  
-✔ Ready for **ERP integration**
+--------------------------------------------------
 
----
+3. INPUT (invoices/)
 
-# 🏢 Supported Companies
-
-Currently supported invoice processors:
-
-- Technocore
-- Miracle Cooling Systems
-- Chartered Information Systems
-- Anubha Polyweaves
-- Colourtex
-- Home Interior
-- Logoline
-- Suryajyoti Cottex
-- Vivekline Industries
-
-Each company has its own custom processor for accurate data extraction.
-
----
-
-# 🧠 How the System Works
-Upload Invoice
-↓
-Main Processor
-↓
-Company Detection
-↓
-Company Processor
-↓
-OCR Extraction
-↓
-Structured JSON Output
-
-
----
-
-# 📁 Project Structure
-processor/
-main_processor.py
-technocore_processor.py
-miracle_processor.py
-...
-
-invoices/
-output/
-
-requirements.txt
-README.md
-
-
----
-
-# 🛠 Technologies Used
-
-- Python
-- OpenCV
-- Tesseract OCR
-- pdf2image
-- NumPy
-
----
-
-# ⚙ Installation
-
-Clone the repository:
-git clone https://github.com/YOUR_USERNAME/invoice-ocr-automation.git
-
-
-Install dependencies:
-pip install -r requirements.txt
-
-
-Install **Tesseract OCR**
-
-https://github.com/tesseract-ocr/tesseract
-
----
-
-# ▶ Run the Project
-python processor/main_processor.py
-
-
-Then enter invoice path.
-
-Example:invoices/sample_invoice.pdf
-
----
-
-# 📦 Output
-
-The system generates structured JSON output:
-output/company_name/invoice_number.json
+- Contains company-wise folders
+- Each folder has invoice files (jpg, png, pdf)
 
 Example:
+invoices/
+  ├── Logoline/
+  │     ├── inv1.jpg
+  │     ├── inv2.pdf
 
-```json
-{
- "COMPANY DETAILS": {...},
- "INVOICE DETAILS": {...},
- "MATERIAL DETAILS": [...],
- "AMOUNT DETAILS": {...}
-}
+--------------------------------------------------
 
-🔮 Future Improvements
+4. PROCESSOR (processor/)
 
-ERP software integration
+- Each company has its own processor file
+- No main processor file (each runs independently)
 
-Automatic form filling from JSON
+Example:
+processor/
+  ├── logoline_processor.py
+  ├── miracle_processor.py
 
-Faster company detection
+Each processor contains:
+1. OCR Function → Converts file to text
+2. Extract Function → Extracts structured data
+3. Processing Logic → Loops through invoices and processes them
 
-AI based invoice understanding
+Flow:
+File → OCR → Raw Text → Data Extraction → Save Output
+
+--------------------------------------------------
+
+5. OUTPUT (output/)
+
+- Same structure as invoices/
+- Two types of output:
+
+1. output.txt
+   - Readable extracted data
+   - Overwritten every run
+
+2. JSON files
+   - One file per invoice
+   - Not overwritten
+
+Example:
+output/
+  ├── Logoline/
+  │     ├── output.txt
+  │     ├── inv1.json
+
+--------------------------------------------------
+
+6. WORKING FLOW
+
+1. Add invoices → invoices/<company>/
+2. Run specific processor file
+
+Example:
+python processor/logoline_processor.py
+
+3. Processor will:
+   - Read all files from its company folder
+   - Perform OCR
+   - Extract data
+   - Save output in output/<company>/
+
+--------------------------------------------------
+
+7. IMPORTANT CHANGE (NO MAIN FILE)
+
+- There is NO central main.py or main_processor
+- Each processor works independently
+- You must run processor file manually for each company
+
+--------------------------------------------------
+
+8. ADDING NEW COMPANY
+
+1. Create folder:
+   invoices/NewCompany/
+
+2. Create processor:
+   processor/newcompany_processor.py
+
+3. Write logic similar to other processors
+
+4. Run manually:
+   python processor/newcompany_processor.py
+
+--------------------------------------------------
+
+9. RUN PROJECT
+
+Install dependencies:
+pip install pytesseract opencv-python pdf2image
+
+Run example:
+python processor/<company>_processor.py
+
+--------------------------------------------------
+
+10. KEY POINTS
+
+- invoices = input
+- processor = logic (per company)
+- output = result
+- No main controller file
+- Each processor runs separately
+- JSON is permanent, text is overwritten
+
+--------------------------------------------------

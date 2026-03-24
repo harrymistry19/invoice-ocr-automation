@@ -16,6 +16,11 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 TEXT_OUTPUT = os.path.join(OUTPUT_DIR, "demo_text.txt")
 
+# ============================================================
+# FLASK INTEGRATION — run_ocr() is called by flask_server.py
+# The above paths are only used when running manually.
+# ============================================================
+
 # =========================================
 
 
@@ -824,7 +829,6 @@ def convert_text_to_json(text):
 
     return final_output
 
-
 # ============================================================
 # FIND INVOICE FILE
 # ============================================================
@@ -847,7 +851,7 @@ def find_invoice_file():
 
 
 # ============================================================
-# PROCESS INVOICE
+# PROCESS INVOICE (manual run)
 # ============================================================
 
 def process_invoice():
@@ -862,7 +866,6 @@ def process_invoice():
 
     invoice_no = json_data.get("INVOICE DETAILS", {}).get("Invoice No", "invoice")
 
-# sanitize filename
     invoice_no = re.sub(r'[\\/:*?"<>|]', "_", invoice_no)
 
     json_path = os.path.join(OUTPUT_DIR, f"{invoice_no}.json")
@@ -871,6 +874,9 @@ def process_invoice():
         json.dump(json_data, f, indent=4)
 
     print("✅ JSON Generated:", json_path)
+
+
+
 
 
 # ============================================================

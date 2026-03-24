@@ -123,32 +123,32 @@ def format_invoice_details(ocr_text):
 
     cleaned_text = ocr_text
 
+    # Invoice Number
     match_inv = re.search(
         r"Invoice\s*Number\s*[:\-]?\s*([A-Z0-9\-]+)",
         ocr_text,
         re.IGNORECASE
     )
-
     if match_inv:
         invoice_number = match_inv.group(1).strip()
         cleaned_text = cleaned_text.replace(match_inv.group(0), "")
 
+    # Invoice Date
     match_date = re.search(
         r"Invoice\s*Date\s*[:\-]?\s*([0-9]{1,3}\s*[A-Za-z]{3}\s*[0-9]{4})",
         ocr_text,
         re.IGNORECASE
     )
-
     if match_date:
         invoice_date = match_date.group(1).strip().replace("228", "28")
         cleaned_text = cleaned_text.replace(match_date.group(0), "")
 
+    # Due Date
     match_due = re.search(
         r"Due\s*Date\s*[:\-]?\s*([0-9]{1,3}\s*[A-Za-z]{3}\s*[0-9]{4})",
         ocr_text,
         re.IGNORECASE
     )
-
     if match_due:
         due_date = match_due.group(1).strip().replace("228", "28")
         cleaned_text = cleaned_text.replace(match_due.group(0), "")
@@ -175,23 +175,23 @@ def format_transportation_details(ocr_text):
 
     cleaned_text = ocr_text
 
+    # Place Of Supply
     match_place = re.search(
         r"Place\s*Of\s*Supply\s*[:\-]?\s*([A-Za-z\s]+)\s*\(?(\d{2})\)?",
         ocr_text,
         re.IGNORECASE
     )
-
     if match_place:
         place = match_place.group(1).strip()
         code = match_place.group(2).strip()
         cleaned_text = cleaned_text.replace(match_place.group(0), "")
 
+    # Sales Person
     match_sales = re.search(
         r"Sales\s*Person\s*/?\s*Referred\s*By\s*[:\-]?\s*([A-Za-z\s]+)",
         ocr_text,
         re.IGNORECASE
     )
-
     if match_sales:
         sales_person = match_sales.group(1).strip()
         cleaned_text = cleaned_text.replace(match_sales.group(0), "")
@@ -212,6 +212,7 @@ def format_transportation_details(ocr_text):
 
 def format_billing_details(ocr_text):
 
+    # Hardcoded billing details
     formatted_section = (
         "BILLING DETAILS\n"
         "Customer Name : GALAXYERP SOFTWARE SOLUTION\n"
@@ -224,8 +225,9 @@ def format_billing_details(ocr_text):
 
     cleaned_text = ocr_text
 
+    # 🔥 Remove full Bill To block safely
     cleaned_text = re.sub(
-        r"Bill\s*To\s*Ship\s*To.*?(?=HSN/SAC)",
+        r"Bill\s*To\s*Ship\s*To.*?(?=\n#)",
         "",
         cleaned_text,
         flags=re.IGNORECASE | re.DOTALL
@@ -248,11 +250,13 @@ def format_material_details(ocr_text):
     start_index = None
     end_index = None
 
+    # Find start of item table
     for i, line in enumerate(lines):
         if "HSN/SAC" in line and "Qty" in line:
             start_index = i
             break
 
+    # Find end of item section (before "Items in Total")
     for i, line in enumerate(lines):
         if "Items in Total" in line:
             end_index = i
@@ -266,16 +270,15 @@ def format_material_details(ocr_text):
     materials = []
 
     for line in table_lines:
-
         line = line.strip()
 
+        # Match lines starting with serial number
         match_item = re.match(
             r"(\d+)\s+(.+?)\s+(\d{6})\s+([\d,]+\.\d+)\s+([\d\.]+)\s+([\d,]+\.\d+)",
             line
         )
 
         if match_item:
-
             sr_no = match_item.group(1)
             description = match_item.group(2)
             hsn = match_item.group(3)
@@ -292,10 +295,10 @@ def format_material_details(ocr_text):
                 "amount": amount
             })
 
+    # Format output
     formatted_section = "MATERIAL DETAILS\n"
 
     for item in materials:
-
         formatted_section += (
             f"Sr No.        : {item['sr_no']}\n"
             f"Description   : {item['description']}\n"
@@ -308,6 +311,7 @@ def format_material_details(ocr_text):
 
     formatted_section += "\n"
 
+    # Remove raw table from text
     block_text = "\n".join(lines[start_index:end_index])
     cleaned_text = cleaned_text.replace(block_text, "")
 
@@ -328,27 +332,36 @@ def format_banking_details(ocr_text):
 
     cleaned_text = ocr_text
 
+    # BANK line
     match_bank = re.search(r"BANK\s*:\s*(.+)", ocr_text, re.IGNORECASE)
     if match_bank:
         bank_full = match_bank.group(1).strip().rstrip(",")
+        # Split bank and branch if comma present
         if "," in bank_full:
             parts = bank_full.split(",", 1)
             bank_name = parts[0].strip()
             branch = parts[1].strip()
         else:
             bank_name = bank_full
+        cleaned_text = cleaned_text.replace(match_bank.group(0), "")
 
+    # Account number (digits only)
     match_acc = re.search(r"A/C\s*NO\.?\s*:\s*([0-9]+)", ocr_text, re.IGNORECASE)
     if match_acc:
         account_no = match_acc.group(1).strip()
+        cleaned_text = cleaned_text.replace(match_acc.group(0), "")
 
+    # IFSC code (4 letters + 0 + 6 digits)
     match_ifsc = re.search(r"\b[A-Z]{4}0[0-9]{6}\b", ocr_text)
     if match_ifsc:
         ifsc = match_ifsc.group(0).strip()
+        cleaned_text = cleaned_text.replace(match_ifsc.group(0), "")
 
+    # UPI ID
     match_upi = re.search(r"[a-zA-Z0-9.\-_]+@[a-zA-Z]+", ocr_text)
     if match_upi:
         upi = match_upi.group(0).strip()
+        cleaned_text = cleaned_text.replace(match_upi.group(0), "")
 
     formatted_section = (
         "BANKING DETAILS\n"
@@ -377,34 +390,43 @@ def format_amount_details(ocr_text):
     balance_due = ""
     amount_words = ""
 
+    # Sub Total
     match_sub = re.search(r"Sub\s*Total\s+([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_sub:
         subtotal = match_sub.group(1)
 
+    # Total Taxable Amount
     match_taxable = re.search(r"Total\s*Taxable\s*Amount\s+([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_taxable:
         taxable_amount = match_taxable.group(1)
 
+    # IGST
     match_igst = re.search(r"IGST.*?([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_igst:
         igst = match_igst.group(1)
 
+    # CGST
     match_cgst = re.search(r"CGST.*?([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_cgst:
         cgst = match_cgst.group(1)
 
+    # SGST
     match_sgst = re.search(r"SGST.*?([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_sgst:
         sgst = match_sgst.group(1)
 
+    # 🔥 FIXED TOTAL AMOUNT
+    # Match line starting with Total and ending with amount
     match_total = re.search(r"\nTotal\s+([\d,]+\.\d+)", ocr_text)
     if match_total:
         total_amount = match_total.group(1)
 
+    # Balance Due
     match_balance = re.search(r"Balance\s*Due\s+([\d,]+\.\d+)", ocr_text, re.IGNORECASE)
     if match_balance:
         balance_due = match_balance.group(1)
 
+    # Amount in Words
     match_words = re.search(r"Indian\s*Rupee\s+(.+?)Only", ocr_text, re.IGNORECASE)
     if match_words:
         amount_words = "Indian Rupee " + match_words.group(1).strip() + " Only"
@@ -421,6 +443,7 @@ def format_amount_details(ocr_text):
         f"Amount in Words      : {amount_words}\n\n"
     )
 
+    # 🔥 REMOVE EVERYTHING AFTER AMOUNT SECTION
     cleaned_text = ""
 
     return formatted_section, cleaned_text
@@ -575,9 +598,10 @@ def process_technocore():
         convert_text_to_json(txt_file)
 
 
-# ---------------------------------------------------------
-# DIRECT RUN
-# ---------------------------------------------------------
+
+# ============================================================
+# MAIN
+# ============================================================
 
 if __name__ == "__main__":
     process_technocore()
